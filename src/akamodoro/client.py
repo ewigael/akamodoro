@@ -11,13 +11,12 @@ TITLE = sg.Text(
     font=("JetBrainsMonoNL Nerd Font Mono", 45),
 )
 BTN = {
-    "font" : ("JetBrainsMonoNL Nerd Font Mono", 20),
-    "expand_x" : True,
+    "font": ("JetBrainsMonoNL Nerd Font Mono", 20),
+    "expand_x": True,
 }
 
-def gen_powerline(
-    content, background="white", color="black", left="", right=""
-):
+
+def gen_powerline(content, background="white", color="black", left="", right=""):
     """
     Generates a powerline style string
     """
@@ -26,6 +25,7 @@ def gen_powerline(
         + f'<span background="{background}" color="{color}"> {content} </span>'
         + f'<span color="{background}">{right}</span>'
     )
+
 
 def akamodoro_sendcmd(cmd):
     sock = socket.socket(socket.AF_UNIX)
@@ -44,20 +44,20 @@ def run_applet(x, y):
         [sg.Button("Next", key="next", **BTN)],
         [
             sg.Button("Short Brk", key="short_brk", **BTN),
-            sg.Button("Long Brk", key="long_brk", **BTN)
+            sg.Button("Long Brk", key="long_brk", **BTN),
         ],
         [
             sg.Button("Stop", key="stop", **BTN),
-            sg.Button("Resume", key="resume", **BTN)
-        ]
+            sg.Button("Resume", key="resume", **BTN),
+        ],
     ]
 
     window = sg.Window(
-        'AKAMODORO - applet',
+        "AKAMODORO - applet",
         layout,
         font=("JetBrainsMonoNL Nerd Font Mono", 10),
         finalize=True,
-        location=(x - (window_size[0] // 2), y + 30)
+        location=(x - (window_size[0] // 2), y + 30),
     )
     event, values = window.read()
 
@@ -77,5 +77,6 @@ def main():
     if len(argv) == 4:
         run_applet(int(argv[2]), int(argv[3]))
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

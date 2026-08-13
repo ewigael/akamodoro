@@ -13,7 +13,8 @@ SOCKET_PATH = os.environ["XDG_RUNTIME_DIR"] + "/akamodoro.sock"
 # Sound files name are interpreted as "beginning of ..."
 # As in: they're played at the begining of the <file name> phase
 SOUND_FILES_PATHS = {
-    k: files("akamodoro.assets.sounds") / v for k, v in {
+    k: files("akamodoro.assets.sounds") / v
+    for k, v in {
         "short_brk": "break.wav",
         "long_brk": "break.wav",
         "work1": "work.wav",
@@ -22,7 +23,7 @@ SOUND_FILES_PATHS = {
 }
 
 
-class AkaTimer():
+class AkaTimer:
     status_times = {
         "work1": 25 * 60,
         "work2": 25 * 60,
@@ -50,50 +51,57 @@ class AkaTimer():
         "short_brk": "Short Break",
         "long_brk": "Long Break",
     }
-    sequence = [
-        "work1",
-        "short_brk",
-        "work2",
-        "long_brk"
-    ]
+    sequence = ["work1", "short_brk", "work2", "long_brk"]
 
-    def __init__(self, status = "standby", remaining = 0):
+    def __init__(self, status="standby", remaining=0):
         self.status = status
         self.end_time = time.monotonic() + remaining if status != "standby" else 0
 
     def set_timer(self, s):
         self.status = s
         self.end_time = time.monotonic() + self.status_times[s]
-    
+
     def start(self):
         self.set_timer(self.sequence[0])
-    
+
     def stop(self):
         self.status = "standby"
         self.end_time = 0
-    
+
     def next(self):
-        self.set_timer(self.sequence[(self.sequence.index(self.status) + 2) % len(self.sequence) - 1])
-    
+        self.set_timer(
+            self.sequence[
+                (self.sequence.index(self.status) + 2) % len(self.sequence) - 1
+            ]
+        )
+
     def get_remaining(self):
-        return(max(0, int(self.end_time - time.monotonic())))
-    
+        return max(0, int(self.end_time - time.monotonic()))
+
     def get_inline(self, pli=False):
         result = self.status_inline[self.status] if pli else self.status
         if self.status != "standby":
             m, s = divmod(self.get_remaining(), 60)
             result += f" {m:02}:{s:02}"
-        return gen_powerline(" ".join(["", result]).strip(), foreground="#c52233", color="#360713") if pli else result
+        return (
+            gen_powerline(
+                " ".join(["", result]).strip(), foreground="#c52233", color="#360713"
+            )
+            if pli
+            else result
+        )
 
     def notify(self, message, title="AKAMDORO"):
-        subprocess.run([
-            "notify-send",
-            "--app-name=akamodoro-daemon",
-            f"--icon=clock",
-            title,
-            message
-        ])
-    
+        subprocess.run(
+            [
+                "notify-send",
+                "--app-name=akamodoro-daemon",
+                f"--icon=clock",
+                title,
+                message,
+            ]
+        )
+
     def notify_sound(self, new_status):
         subprocess.Popen(
             ["pw-play", SOUND_FILES_PATHS[new_status]],
@@ -108,26 +116,33 @@ class AkaTimer():
 
         if self.get_remaining() == 0:
             current = self.sequence.index(self.status)
-            nxt = self.sequence[current + 1] if current + 1 < len(self.sequence) else self.sequence[0]
-            self.notify(f"{self.status_name[self.status]} ended!\nStarting {self.status_name[nxt]}")
+            nxt = (
+                self.sequence[current + 1]
+                if current + 1 < len(self.sequence)
+                else self.sequence[0]
+            )
+            self.notify(
+                f"{self.status_name[self.status]} ended!\nStarting {self.status_name[nxt]}"
+            )
             self.notify_sound(nxt)
             self.set_timer(nxt)
 
+
 def exec_cmd(timer, cmd):
-    '''
-        possible commands:
-            inline
-            inlinepli
-            status
-            work1
-            work2
-            short_brk
-            long_brk
-            next
-            remaining
-            start
-            stop
-    '''
+    """
+    possible commands:
+        inline
+        inlinepli
+        status
+        work1
+        work2
+        short_brk
+        long_brk
+        next
+        remaining
+        start
+        stop
+    """
 
     result = "OK"
     match cmd:
@@ -149,8 +164,9 @@ def exec_cmd(timer, cmd):
             result = timer.get_remaining()
         case _:
             result = "unknown cmd"
-    
+
     return result
+
 
 def main():
     timer = AkaTimer()
