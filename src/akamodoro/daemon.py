@@ -31,12 +31,12 @@ class AkaTimer:
         "long_brk": 15 * 60,
     }
     # dev times
-    status_times = {
-        "work1": 5,
-        "work2": 5,
-        "short_brk": 5,
-        "long_brk": 5,
-    }
+    # status_times = {
+    #     "work1": 5,
+    #     "work2": 5,
+    #     "short_brk": 5,
+    #     "long_brk": 5,
+    # }
     status_inline = {
         "standby": "",
         "work1": "WRK-1",
