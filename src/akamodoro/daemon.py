@@ -21,8 +21,6 @@ SOUND_FILES_PATHS = {
 	}.items()
 }
 
-ICON_PATH = files("akamodoro.assets") / "akamodoro_50x60.png"
-
 
 class AkaTimer():
 	status_times = {
