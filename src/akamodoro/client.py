@@ -16,17 +16,6 @@ BTN = {
 }
 
 
-def gen_powerline(content, background="white", color="black", left="", right=""):
-    """
-    Generates a powerline style string
-    """
-    return (
-        f'<span color="{background}">{left}</span>'
-        + f'<span background="{background}" color="{color}"> {content} </span>'
-        + f'<span color="{background}">{right}</span>'
-    )
-
-
 def akamodoro_sendcmd(cmd):
     sock = socket.socket(socket.AF_UNIX)
 
