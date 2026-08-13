@@ -9,6 +9,18 @@ from importlib.resources import files
 from akapylibguis.utils.powerline import gen_powerline
 
 SOCKET_PATH = os.environ["XDG_RUNTIME_DIR"] + "/akamodoro.sock"
+
+# Sound files name are interpreted as "beginning of ..."
+# As in: they're played at the begining of the <file name> phase
+SOUND_FILES_PATHS = {
+	k: files("akamodoro.assets.sounds") / v for k, v in {
+		"short_brk": "break.wav",
+		"long_brk": "break.wav",
+		"work1": "work.wav",
+		"work2": "work.wav",
+	}.items()
+}
+
 ICON_PATH = files("akamodoro.assets") / "akamodoro_50x60.png"
 
 
@@ -83,6 +95,14 @@ class AkaTimer():
 			title,
 			message
 		])
+	
+	def notify_sound(self, new_status):
+		subprocess.Popen(
+			["pw-play", SOUND_FILES_PATHS[new_status]],
+			stdin=subprocess.DEVNULL,
+			stdout=subprocess.DEVNULL,
+			stderr=subprocess.DEVNULL,
+		)
 
 	def update(self):
 		if self.status not in self.sequence:
@@ -92,6 +112,7 @@ class AkaTimer():
 			current = self.sequence.index(self.status)
 			nxt = self.sequence[current + 1] if current + 1 < len(self.sequence) else self.sequence[0]
 			self.notify(f"{self.status_name[self.status]} ended!\nStarting {self.status_name[nxt]}")
+			self.notify_sound(nxt)
 			self.set_timer(nxt)
 
 def exec_cmd(timer, cmd):
