@@ -1,6 +1,12 @@
 # akamodoro
 Super simple pomodoro daemon
 
+## TODOS
+- Commentation
+- Documentation (i3 bar, client...)
+- Rewrite client to be more explicit about commands (thus i3 doc and comments)
+- Rewrite Readme using pep formatting philosophy (Rationale, context...)
+
 ## Goal
 The object of this project is a simple Python daemon running a classic pomodoro interface.
 Its server provides an inline command to return the timer's status and time remaining, as well as a pretty powerline-style inline, for my use, to be integrated into my i3bar
