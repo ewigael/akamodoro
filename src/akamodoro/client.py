@@ -4,6 +4,7 @@ import PySimpleGUI as sg
 import socket
 import os
 import sys
+import click
 
 SOCKET_PATH = os.environ["XDG_RUNTIME_DIR"] + "/akamodoro.sock"
 TITLE = sg.Text(
@@ -17,6 +18,7 @@ BTN = {
 
 
 def akamodoro_sendcmd(cmd):
+    """Send command to akamodoro daemon"""
     sock = socket.socket(socket.AF_UNIX)
 
     sock.connect(SOCKET_PATH)
@@ -25,7 +27,93 @@ def akamodoro_sendcmd(cmd):
     return sock.recv(1024).decode("utf-8").strip()
 
 
-def run_applet(x, y):
+@click.group(context_settings={"help_option_names": ["-h", "--help"]})
+def cli():
+    pass
+
+
+@cli.command()
+def inline():
+    """Get status and remaining time as a simple inline"""
+    print(akamodoro_sendcmd("inline"))
+
+
+@cli.command()
+def inlinepli():
+    """Get status and remaining time as a sick powerline"""
+    print(akamodoro_sendcmd("inlinepli"))
+
+
+@cli.command()
+def status():
+    """Retreive current status"""
+    print(akamodoro_sendcmd("status"))
+
+
+@cli.command()
+def work1():
+    """25 minutes"""
+    print(akamodoro_sendcmd("work1"))
+
+
+@cli.command()
+def work2():
+    """25 minutes"""
+    print(akamodoro_sendcmd("work2"))
+
+
+@cli.command()
+def short_brk():
+    """25 minutes"""
+    print(akamodoro_sendcmd("short_brk"))
+
+
+@cli.command()
+def long_brk():
+    """5 minutes"""
+    print(akamodoro_sendcmd("long_brk"))
+
+
+@cli.command()
+def next():
+    """15 minutes"""
+    print(akamodoro_sendcmd("next"))
+
+
+@cli.command()
+def remaining():
+    """Next in the cycle"""
+    print(akamodoro_sendcmd("remaining"))
+
+
+@cli.command()
+def start():
+    """From the top"""
+    print(akamodoro_sendcmd("start"))
+
+
+@cli.command()
+def stop():
+    """Resets the clock"""
+    print(akamodoro_sendcmd("stop"))
+
+
+@cli.command()
+@click.argument("cmd", type=str)
+def send(cmd):
+    """Send a command directly to the Akamodoro daemon"""
+    print(akamodoro_sendcmd(cmd))
+
+
+@cli.command()
+@click.argument("x", type=int, required=True)
+@click.argument("y", type=int, required=True)
+def gui(x, y):
+    """Open GUI interface to communicate with daemon
+
+    x, y: coordinates of the window
+    """
+
     window_size = (368, 324)
     layout = [
         [TITLE],
@@ -55,17 +143,5 @@ def run_applet(x, y):
         akamodoro_sendcmd(event)
 
 
-def main():
-    argv = sys.argv
-    if len(argv) <= 1:
-        print("please add cmd")
-        return
-
-    print(akamodoro_sendcmd(argv[1]))
-
-    if len(argv) == 4:
-        run_applet(int(argv[2]), int(argv[3]))
-
-
 if __name__ == "__main__":
-    main()
+    cli()
