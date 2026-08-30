@@ -2,6 +2,7 @@
 import socket
 import time
 import os
+import json
 from pathlib import Path
 import subprocess
 from importlib.resources import files
@@ -50,6 +51,13 @@ class AkaTimer:
         "work2": "Focus phase",
         "short_brk": "Short Break",
         "long_brk": "Long Break",
+    }
+    status_icon = {
+        "standby": "",
+        "work1": "",
+        "work2": "",
+        "short_brk": "",
+        "long_brk": "󰒴",
     }
     sequence = ["work1", "short_brk", "work2", "long_brk"]
 
@@ -127,12 +135,23 @@ class AkaTimer:
             self.notify_sound(nxt)
             self.set_timer(nxt)
 
+    def get_json(self):
+        icon = self.status_icon[self.status]
+        text = ""
+
+        if self.status != "standby":
+            m, s = divmod(self.get_remaining(), 60)
+            text = f"{self.status_inline[self.status]} {m:02}:{s:02}"
+
+        return json.dumps({"icon": icon, "text": text, "short_text": text})
+
 
 def exec_cmd(timer, cmd):
     """
     possible commands:
         inline
         inlinepli
+        inlinejson
         status
         work1
         work2
@@ -152,6 +171,8 @@ def exec_cmd(timer, cmd):
             result = timer.status
         case "inlinepli":
             result = timer.get_inline(pli=True)
+        case "inlinejson":
+            result = timer.get_json()
         case "work1" | "work2" | "short_brk" | "long_brk":
             timer.set_timer(cmd)
         case "start":

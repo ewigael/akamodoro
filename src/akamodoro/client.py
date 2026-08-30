@@ -45,6 +45,12 @@ def inlinepli():
 
 
 @cli.command()
+def inlinejson():
+    """Get status and remaining time as json"""
+    print(akamodoro_sendcmd("inlinejson"))
+
+
+@cli.command()
 def status():
     """Retreive current status"""
     print(akamodoro_sendcmd("status"))
