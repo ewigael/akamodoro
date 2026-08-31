@@ -77,11 +77,14 @@ class AkaTimer:
         self.end_time = 0
 
     def next(self):
-        self.set_timer(
-            self.sequence[
-                (self.sequence.index(self.status) + 2) % len(self.sequence) - 1
-            ]
-        )
+        if self.status not in self.sequence:
+            self.set_timer(self.sequence[0])
+        else:
+            self.set_timer(
+                self.sequence[
+                    (self.sequence.index(self.status) + 2) % len(self.sequence) - 1
+                ]
+            )
 
     def get_remaining(self):
         return max(0, int(self.end_time - time.monotonic()))
