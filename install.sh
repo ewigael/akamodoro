@@ -9,3 +9,4 @@ stow --verbose --target="$HOME" systemd
 
 systemctl --user daemon-reload
 systemctl --user enable --now akamodoro.service
+systemctl --user restart akamodoro.service

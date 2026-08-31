@@ -1,10 +1,10 @@
 [project]
 name = "akamodoro"
-version = "0.2.0"
+version = "1.0.0"
 requires-python = ">=3.14"
 
 [project.scripts]
-akamodoro-client = "akamodoro.client:main"
+akamodoro-client = "akamodoro.client:cli"
 akamodoro-daemon = "akamodoro.daemon:main"
 
 [build-system]
