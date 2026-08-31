@@ -5,6 +5,7 @@ import socket
 import os
 import sys
 import click
+import pyautogui
 
 SOCKET_PATH = os.environ["XDG_RUNTIME_DIR"] + "/akamodoro.sock"
 TITLE = sg.Text(
@@ -112,15 +113,28 @@ def send(cmd):
 
 
 @cli.command()
-@click.argument("x", type=int, required=True)
-@click.argument("y", type=int, required=True)
-def gui(x, y):
+@click.argument("position", nargs=-1)
+def gui(position):
     """Open GUI interface to communicate with daemon
 
-    x, y: coordinates of the window
+    position: auto, x y
     """
 
     window_size = (368, 324)
+
+    if len(position) == 1 and position[0] == "auto":
+        x, y = pyautogui.position()
+        x -= window_size[0] // 2
+        y += 20
+
+    elif len(position) == 2:
+        try:
+            x, y = map(int, position)
+        except ValueError:
+            raise click.BadParameter("x and y must be integers")
+    else:
+        raise click.UsageError("use either 'gui auto' or 'gui X Y'")
+
     layout = [
         [TITLE],
         [sg.Button("Re-START", key="start", **BTN)],
@@ -140,7 +154,7 @@ def gui(x, y):
         layout,
         font=("JetBrainsMonoNL Nerd Font Mono", 10),
         finalize=True,
-        location=(x - (window_size[0] // 2), y + 30),
+        location=(x, y),
     )
     event, values = window.read()
 
