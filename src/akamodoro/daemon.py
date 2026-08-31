@@ -53,11 +53,11 @@ class AkaTimer:
         "long_brk": "Long Break",
     }
     status_icon = {
-        "standby": "",
-        "work1": "",
-        "work2": "",
-        "short_brk": "",
-        "long_brk": "󰒴",
+        "standby": "nf-pom-pomodoro_done",
+        "work1": "nf-pom-pomodoro_ticking",
+        "work2": "nf-pom-pomodoro_ticking",
+        "short_brk": "nf-dev-coffeescript",
+        "long_brk": "nf-md-smoking",
     }
     sequence = ["work1", "short_brk", "work2", "long_brk"]
 
@@ -143,7 +143,9 @@ class AkaTimer:
             m, s = divmod(self.get_remaining(), 60)
             text = f"{self.status_inline[self.status]} {m:02}:{s:02}"
 
-        return json.dumps({"icon": icon, "text": text, "short_text": text})
+        return json.dumps(
+            {"icon": icon, "text": f" {text}", "short_text": text, "state": "good"}
+        )
 
 
 def exec_cmd(timer, cmd):
