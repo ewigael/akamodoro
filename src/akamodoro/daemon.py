@@ -147,7 +147,7 @@ class AkaTimer:
             text = f"{self.status_inline[self.status]} {m:02}:{s:02}"
 
         return json.dumps(
-            {"icon": icon, "text": f" {text}", "short_text": text, "state": "good"}
+            {"icon": icon, "text": f"{text}", "short_text": text, "state": "idle" if self.status == "standby" else "good"}
         )
 
 
